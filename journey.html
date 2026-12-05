@@ -2,8 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Bundelkhand FM Application</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#07080b" />
+    <title>Bundelkhand FM · Journey Radio</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -25,17 +26,12 @@
               signal: "#f2b400",
             },
             keyframes: {
-              rain: {
-                from: { transform: "translate3d(0,-60px,0) rotate(12deg)" },
-                to: { transform: "translate3d(-120px,110vh,0) rotate(12deg)" },
-              },
               fadeIn: {
-                from: { opacity: 0, transform: "translateY(8px)" },
+                from: { opacity: 0, transform: "translateY(10px)" },
                 to: { opacity: 1, transform: "translateY(0)" },
               },
             },
             animation: {
-              rain: "rain linear infinite",
               fadeIn: "fadeIn .8s ease both",
             },
           },
@@ -59,9 +55,7 @@
     <link rel="stylesheet" href="style.css" />
   </head>
 
-  <body
-    class="h-screen w-full overflow-hidden bg-[#0d0f14] font-sans text-paper"
-  >
+  <body class="h-screen w-full overflow-hidden bg-[#07080b] font-sans text-paper antialiased">
     <main id="scene" class="relative h-full w-full overflow-hidden">
       <video
         id="backgroundVideo"
@@ -73,292 +67,135 @@
         class="absolute inset-0 z-0 h-full w-full object-cover"
       ></video>
 
-      <header
-        class="absolute left-6 right-6 top-6 z-30 flex items-start justify-between sm:left-10 sm:right-10 sm:top-10"
-      >
-        <div class="animate-fadeIn">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-grip-lines text-signal"></i>
+      <div class="scene-veil" aria-hidden="true"></div>
 
-            <span
-              class="font-mono text-[8px] tracking-[.22em] text-paper/60 sm:text-[9px]"
-            >
-              BKD · FM
-            </span>
+      <header class="topbar">
+        <div class="brand animate-fadeIn">
+          <div class="brand-tile">
+            <i class="fa-solid fa-grip-lines"></i>
           </div>
 
-          <div
-            class="mt-1.5 font-display text-[30px] font-semibold leading-none sm:text-[36px]"
-          >
-            Bundelkhand <span class="text-signal">FM</span>
+          <div class="min-w-0">
+            <div class="brand-eyebrow">Bundelkhand</div>
+            <div class="brand-name">FM<span class="brand-dot">.</span></div>
           </div>
         </div>
 
-        <div class="flex flex-col items-end gap-3 sm:gap-4">
-          <div class="flex items-center gap-3 sm:gap-4">
-            <button
-              id="rainBtn"
-              class="rounded border border-white/20 bg-black/45 px-3 py-2 font-mono text-[8px] tracking-[.12em] text-paper/80 backdrop-blur-md transition hover:border-white/40 hover:bg-black/60 sm:px-4 sm:py-2.5 sm:text-[9px]"
-            >
-              <i class="fa-solid fa-cloud-rain mr-1"></i>
-              Rain
+        <div class="topbar-right">
+          <div class="chip-row">
+            <button id="rainBtn" class="chip" aria-pressed="false">
+              <i class="fa-solid fa-cloud-rain"></i>
+              <span>Rain</span>
             </button>
 
-            <button
-              id="modeBtn"
-              class="rounded border border-white/20 bg-black/45 px-3 py-2 font-mono text-[8px] tracking-[.12em] text-paper/80 backdrop-blur-md transition hover:border-white/40 hover:bg-black/60 sm:px-4 sm:py-2.5 sm:text-[9px]"
-            >
-              <i class="fa-solid fa-sun mr-1"></i>
-              Day
+            <button id="modeBtn" class="chip" aria-pressed="false">
+              <i class="fa-solid fa-sun"></i>
+              <span>Day</span>
             </button>
           </div>
 
-          <div class="flex items-center gap-5 pr-1">
-            <div class="text-right">
-              <div
-                id="realClock"
-                class="font-mono text-[13px] font-medium leading-none text-white/90 sm:text-[15px]"
-              >
-                00:00:00
-              </div>
-
-              <div
-                class="mt-1 font-mono text-[7px] tracking-[.18em] text-white/35"
-              >
-                LOCAL TIME
-              </div>
-            </div>
-
-            <div class="h-7 w-px bg-white/10"></div>
-
-            <div class="text-right">
-              <div
-                id="distance"
-                class="font-mono text-[13px] font-medium leading-none text-white/90 sm:text-[15px]"
-              >
-                0 KM
-              </div>
-
-              <div
-                class="mt-1 font-mono text-[7px] tracking-[.18em] text-white/35"
-              >
-                DISTANCE
-              </div>
-            </div>
+          <div class="statbar" aria-label="Local time and distance">
+            <span id="realClock" class="tabular-nums">00:00:00</span>
+            <span class="statbar-sep"></span>
+            <span id="distance" class="tabular-nums">0 KM</span>
           </div>
         </div>
       </header>
 
-      <div
-        class="rounded absolute left-1/2 top-[20vh] z-20 w-[calc(100%-40px)] max-w-[1000px] -translate-x-1/2 sm:w-[calc(100%-80px)]"
-      >
-        <section
-          class="player flex flex-col gap-6 rounded p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8"
-        >
-          <div class="min-w-0 flex-1">
-            <div
-              id="trackTitle"
-              class="truncate font-display text-[22px] font-medium leading-none text-white sm:text-[26px]"
-            >
-              Select a track
-            </div>
+      <div class="stage">
+        <section class="player">
+          <div class="player-body">
+            <div class="track-block">
+              <div class="now-row">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span class="now-label">Now Playing</span>
+                <span class="equalizer" aria-hidden="true"
+                  ><i></i><i></i><i></i
+                ></span>
+              </div>
 
-            <div
-              id="trackArtist"
-              class="mt-2 truncate font-mono text-[9px] tracking-widest text-white/50"
-            >
-              BUNDELKHAND FM
-            </div>
+              <div id="trackTitle" class="track-title">Select a track</div>
 
-            <div class="mt-5 flex items-center gap-4">
-              <span
-                id="currentTime"
-                class="w-8 shrink-0 font-mono text-[10px] text-white/70"
-              >
-                0:00
-              </span>
+              <div id="trackArtist" class="track-artist">Bundelkhand FM</div>
 
-              <div id="progressArea" class="progress-area">
-                <div id="progressTrack" class="progress-track">
-                  <div id="progressFill" class="progress-fill"></div>
+              <div class="seek-row">
+                <span id="currentTime" class="time tabular-nums">0:00</span>
+
+                <div id="progressArea" class="progress-area">
+                  <div id="progressTrack" class="progress-track">
+                    <div id="progressFill" class="progress-fill"></div>
+                  </div>
                 </div>
-              </div>
 
-              <span
-                id="duration"
-                class="w-8 shrink-0 text-right font-mono text-[10px] text-white/70"
-              >
-                0:00
-              </span>
-            </div>
-          </div>
-
-          <div class="hidden shrink-0 items-center gap-8 lg:flex">
-            <div class="h-14 w-px bg-white/10"></div>
-
-            <div>
-              <p class="font-display text-lg font-semibold">
-                Jalaun
-                <i class="fa-solid fa-arrow-right-long mx-1 text-xs"></i>
-                Sagar
-              </p>
-
-              <div
-                class="mt-1.5 font-mono text-[8px] tracking-[.2em] text-white/40"
-              >
-                VIA MAHOBA
+                <span id="duration" class="time tabular-nums">0:00</span>
               </div>
             </div>
 
-            <div class="ml-2 flex items-center gap-6">
-              <button
-                id="prevBtn"
-                aria-label="Previous Track"
-                class="text-white/50 transition hover:text-signal"
-              >
-                <i class="fa-solid fa-backward-step"></i>
-              </button>
+            <div class="controls">
+              <div class="transport">
+                <button id="prevBtn" class="ctrl" aria-label="Previous track">
+                  <i class="fa-solid fa-backward-step"></i>
+                </button>
 
-              <button
-                id="playBtn"
-                aria-label="Play/Pause"
-                class="transition hover:scale-105"
-              >
-                <i
-                  id="playIcon"
-                  class="fa-solid fa-circle-play text-[2.4rem] text-signal"
-                ></i>
-              </button>
+                <button id="playBtn" class="play-btn" aria-label="Play or pause">
+                  <i id="playIcon" class="fa-solid fa-circle-play text-[2.4rem] text-signal"></i>
+                </button>
 
-              <button
-                id="nextBtn"
-                aria-label="Next Track"
-                class="text-white/50 transition hover:text-signal"
-              >
-                <i class="fa-solid fa-forward-step"></i>
+                <button id="nextBtn" class="ctrl" aria-label="Next track">
+                  <i class="fa-solid fa-forward-step"></i>
+                </button>
+              </div>
+
+              <button id="chooseBtn" class="tracks-btn">
+                <i class="fa-solid fa-list-ul"></i>
+                <span>Tracks</span>
               </button>
             </div>
-
-            <div class="h-14 w-px bg-white/10"></div>
-
-            <button
-              id="chooseBtn"
-              class="rounded border border-white/20 px-5 py-2.5 font-mono text-[9px] tracking-[.15em] text-white transition hover:bg-white/5"
-            >
-              CHOOSE TRACK
-            </button>
           </div>
 
-          <div
-            class="flex items-center justify-between border-t border-white/10 pt-4 lg:hidden"
-          >
-            <div class="flex items-center gap-6">
-              <button
-                id="prevBtnMob"
-                aria-label="Previous Track"
-                class="text-white/50 transition hover:text-signal"
-              >
-                <i class="fa-solid fa-backward-step"></i>
-              </button>
-
-              <button
-                id="playBtnMob"
-                aria-label="Play/Pause"
-                class="transition hover:scale-105"
-              >
-                <i
-                  id="playIconMob"
-                  class="fa-solid fa-circle-play text-[2.4rem] text-signal"
-                ></i>
-              </button>
-
-              <button
-                id="nextBtnMob"
-                aria-label="Next Track"
-                class="text-white/50 transition hover:text-signal"
-              >
-                <i class="fa-solid fa-forward-step"></i>
-              </button>
+          <div class="route-strip">
+            <div class="route">
+              Jalaun <i class="fa-solid fa-arrow-right-long"></i> Sagar
             </div>
-
-            <button
-              id="chooseBtnMob"
-              class="border border-white/20 px-3 py-1.5 font-mono text-[8px] tracking-widest text-white"
-            >
-              TRACKS
-            </button>
+            <div class="route-meta">Via Mahoba</div>
+            <div class="route-meta">Music makes journeys better</div>
           </div>
         </section>
       </div>
 
-      <footer
-        class="pointer-events-none absolute bottom-6 left-6 right-6 z-30 sm:bottom-10 sm:left-10 sm:right-10"
-      >
-        <div class="flex items-center gap-4">
-          <i class="fa-solid fa-grip-lines text-signal"></i>
+      <div id="rain" class="rain-layer hidden" aria-hidden="true"></div>
 
-          <div
-            class="font-mono text-[9px] leading-relaxed tracking-[.25em] text-white/60"
-          >
-            <span class="block">MUSIC MAKES</span>
-            <span class="block">JOURNEYS BETTER</span>
-          </div>
-        </div>
-      </footer>
+      <div id="trackModal" class="modal-backdrop">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Choose a track">
+          <div class="sheet-handle" aria-hidden="true"></div>
 
-      <div
-        id="rain"
-        class="pointer-events-none absolute inset-0 z-10 hidden overflow-hidden"
-      ></div>
-
-      <div
-        id="trackModal"
-        class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center px-5"
-      >
-        <div
-          class="modal-card w-full max-w-[520px] rounded p-5 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div class="flex items-center justify-between">
+          <div class="modal-head">
             <div>
-              <h2
-                class="mt-1 font-display text-[27px] font-medium leading-none"
-              >
-                Choose a track
-              </h2>
+              <div class="modal-eyebrow">Catalogue</div>
+              <h2 class="modal-title">Choose a track</h2>
             </div>
 
-            <button
-              id="closeModal"
-              aria-label="Close"
-              class="text-white/60 transition hover:text-white"
-            >
-              <i class="fa-solid fa-xmark text-lg"></i>
+            <button id="closeModal" class="modal-close" aria-label="Close">
+              <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
 
-          <div class="relative mt-5">
-            <i
-              class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-white/30"
-            ></i>
-
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
             <input
               id="searchInput"
               type="text"
-              placeholder="Search track..."
-              class="w-full rounded border border-white/10 bg-white/[.035] py-3 pl-9 pr-4 font-mono text-[10px] text-white outline-none placeholder:text-white/30 focus:border-signal/60"
+              placeholder="Search songs or artists"
+              autocomplete="off"
             />
           </div>
 
-          <div
-            id="trackList"
-            class="mt-4 max-h-[300px] space-y-1 overflow-y-auto pr-2 pb-1"
-          ></div>
+          <div id="trackList" class="track-list"></div>
         </div>
       </div>
     </main>
 
+    <script src="tracks.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
