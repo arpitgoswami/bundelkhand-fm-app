@@ -43,7 +43,7 @@ const TRACKS = [
   {
     title: "Tu Jo Hans Hans Ke Sanam",
     artist: "Udit Narayan · Kavita Krishnamurthy",
-    file: "music/Tu Jo Hans Hans Ke Sanam.mp3",
+    file: "music/Tu jo hans hans ke sanam.mp3",
   },
   {
     title: "Tujhe Na Dekhu Toh Chain",
@@ -89,7 +89,15 @@ const DOM = {
 
 const audio = new Audio();
 
-audio.preload = "metadata";
+audio.preload = "auto";
+
+audio.setAttribute("playsinline", "");
+
+audio.setAttribute("webkit-playsinline", "");
+
+audio.style.display = "none";
+
+document.body.appendChild(audio);
 
 let currentIndex = 0;
 let mode = "night";
@@ -162,7 +170,7 @@ function loadTrack(index, autoplay = false) {
 
   audio.pause();
 
-  audio.src = encodeURI(track.file);
+  audio.src = new URL(track.file, window.location.href).href;
 
   audio.load();
 
