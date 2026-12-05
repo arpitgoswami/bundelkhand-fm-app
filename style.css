@@ -643,7 +643,8 @@ body {
   margin-top: 16px;
 }
 
-.search-wrap i {
+.search-wrap i,
+.search-wrap svg {
   position: absolute;
   left: 15px;
   top: 50%;
