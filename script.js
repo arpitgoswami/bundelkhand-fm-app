@@ -339,11 +339,15 @@ function onYtReady() {
   clearInterval(YT.handshake);
   const pending = YT.pending;
   YT.pending = null;
-  if (pending) {
+  if (YT.warming) {
+    /* the warming frame already holds the first track: keep it buffering */
+    if (pending && pending.autoplay) {
+      loadTrack(pending.index, true);
+    } else {
+      renderTracks(DOM.search.value);
+    }
+  } else if (pending) {
     loadTrack(pending.index, pending.autoplay);
-  } else if (YT.warming) {
-    /* the warming frame already holds the first track, keep it */
-    renderTracks(DOM.search.value);
   } else {
     loadTrack(currentIndex, false);
   }
@@ -374,7 +378,7 @@ function onYtState(state) {
     updateProgressUi();
     clearTimeout(YT.endTimer);
     YT.endTimer = setTimeout(() => {
-      if (YT.playing || YT.lastState !== 0) return;
+      if (!YT.userStarted || YT.playing || YT.lastState !== 0) return;
       loadTrack(currentIndex + 1, true);
     }, 2000);
   }
