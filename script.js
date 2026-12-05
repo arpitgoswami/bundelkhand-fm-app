@@ -1,4 +1,4 @@
-const TRACKS = window.TRACKS || [];
+let TRACKS = window.TRACKS || [];
 const BG = {
   day: "./background/day.mp4",
   night: "./background/night.mp4",
@@ -112,6 +112,7 @@ function updateProgressUi() {
 }
 /* ---------- track loading ---------- */
 function loadTrack(index, autoplay = false) {
+  if (!TRACKS.length) return;
   currentIndex = (index + TRACKS.length) % TRACKS.length;
   const track = TRACKS[currentIndex];
   DOM.title.textContent = track.title;
@@ -141,6 +142,7 @@ function loadTrack(index, autoplay = false) {
   updatePlayIcon();
 }
 function togglePlay() {
+  if (!TRACKS.length) return;
   if (!YT.ready || !YT.player) {
     YT.pending = { index: currentIndex, autoplay: true };
     ensureYtApi();
@@ -479,14 +481,26 @@ const mediaQuery = window.matchMedia("(max-width: 767px)");
 mediaQuery.addEventListener("change", () => {
   setBackground(true);
 });
-DOM.video.src = getBackground();
-DOM.video.load();
-DOM.video.play().catch(() => {});
-currentBackground = getBackground();
-loadTrack(0);
-renderTracks();
-updatePlayIcon();
-ensureYtApi();
+function boot() {
+  TRACKS = window.TRACKS || [];
+  DOM.video.src = getBackground();
+  DOM.video.load();
+  DOM.video.play().catch(() => {});
+  currentBackground = getBackground();
+  loadTrack(0);
+  renderTracks();
+  updatePlayIcon();
+  ensureYtApi();
+}
+
+if (window.TRACKS) {
+  boot();
+} else {
+  const catalogue = document.createElement("script");
+  catalogue.src = "tracks.js";
+  catalogue.onload = boot;
+  document.head.appendChild(catalogue);
+}
 let journeyStartTime = Date.now();
 function updateClockAndDistance() {
   const now = new Date();
