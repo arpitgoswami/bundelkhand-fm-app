@@ -425,12 +425,12 @@ function createPlayer() {
   const holder = document.createElement("div");
   holder.setAttribute("aria-hidden", "true");
   holder.style.cssText =
-    "position:fixed;left:-9999px;top:-9999px;width:480px;height:270px;opacity:0;overflow:hidden;pointer-events:none;";
+    "position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;overflow:hidden;pointer-events:none;z-index:0;";
   const frame = document.createElement("iframe");
   frame.id = "yt-player-frame";
   frame.title = "Song player";
-  frame.width = "480";
-  frame.height = "270";
+  frame.width = "200";
+  frame.height = "200";
   frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
   frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
   frame.style.border = "0";
