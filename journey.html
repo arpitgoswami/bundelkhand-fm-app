@@ -361,11 +361,31 @@
 
     <script src="tracks.js?v=6"></script>
     <script>
-      /* Shuffle the catalogue in place so every visit starts in a new random order */
+      /* Always open with an upbeat song, then shuffle everything else */
       (function () {
         var list = window.TRACKS || [];
-        for (var i = list.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
+        var openers = [
+          "Kesariya",
+          "Chaleya",
+          "Tum Kya Mile",
+          "Ishq Wala Love",
+          "Besharam Rang",
+        ];
+        var pick = openers[Math.floor(Math.random() * openers.length)];
+        var pickAt = -1;
+        for (var k = 0; k < list.length; k++) {
+          if (list[k].title === pick) {
+            pickAt = k;
+            break;
+          }
+        }
+        if (pickAt < 0) {
+          pickAt = 0;
+        }
+        var first = list.splice(pickAt, 1)[0];
+        list.unshift(first);
+        for (var i = list.length - 1; i > 1; i--) {
+          var j = 1 + Math.floor(Math.random() * i);
           var tmp = list[i];
           list[i] = list[j];
           list[j] = tmp;
