@@ -19,7 +19,7 @@
               mono: ["JetBrains Mono", "monospace"],
             },
             colors: {
-              paper: "#eef1e2",
+              paper: "#eef1e4",
               ink: "#1d2116",
               muted: "#676f56",
               signal: "#f2b400",
@@ -360,6 +360,18 @@
     </main>
 
     <script src="tracks.js?v=6"></script>
+    <script>
+      /* Shuffle the catalogue in place so every visit starts in a new random order */
+      (function () {
+        var list = window.TRACKS || [];
+        for (var i = list.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = list[i];
+          list[i] = list[j];
+          list[j] = tmp;
+        }
+      })();
+    </script>
     <script src="script.js?v=9"></script>
   </body>
 </html>
