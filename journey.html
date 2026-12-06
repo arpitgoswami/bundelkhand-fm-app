@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#07080b" />
-    <meta name="color-scheme" content="dark" />
     <title>Bundelkhand FM · Journey Radio</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -26,6 +25,15 @@
               muted: "#676f56",
               signal: "#f2b400",
             },
+            keyframes: {
+              fadeIn: {
+                from: { opacity: 0, transform: "translateY(10px)" },
+                to: { opacity: 1, transform: "translateY(0)" },
+              },
+            },
+            animation: {
+              fadeIn: "fadeIn .8s ease both",
+            },
           },
         },
       };
@@ -44,7 +52,7 @@
       crossorigin="anonymous"
     ></script>
 
-    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
   </head>
 
   <body class="h-screen w-full overflow-hidden bg-[#07080b] font-sans text-paper antialiased">
@@ -62,14 +70,14 @@
       <div class="scene-veil" aria-hidden="true"></div>
 
       <header class="topbar">
-        <div class="brand">
-          <div class="brand-tile" aria-hidden="true">
-            <i class="fa-solid fa-bus-simple"></i>
+        <div class="brand animate-fadeIn">
+          <div class="brand-tile">
+            <i class="fa-solid fa-grip-lines"></i>
           </div>
 
-          <div class="brand-copy">
-            <span class="brand-eyebrow">Bundelkhand Travels</span>
-            <span class="brand-name">FM<span class="brand-dot">.</span></span>
+          <div class="min-w-0">
+            <div class="brand-eyebrow">Bundelkhand</div>
+            <div class="brand-name">FM<span class="brand-dot">.</span></div>
           </div>
         </div>
 
@@ -80,14 +88,13 @@
               <span>Rain</span>
             </button>
 
-            <button id="modeBtn" class="chip" aria-pressed="true">
-              <i class="fa-solid fa-moon"></i>
-              <span>Night</span>
+            <button id="modeBtn" class="chip" aria-pressed="false">
+              <i class="fa-solid fa-sun"></i>
+              <span>Day</span>
             </button>
           </div>
 
-          <div class="statbar" aria-label="Local time and distance travelled">
-            <span class="statbar-label">On road</span>
+          <div class="statbar" aria-label="Local time and distance">
             <span id="realClock" class="tabular-nums">00:00:00</span>
             <span class="statbar-sep"></span>
             <span id="distance" class="tabular-nums">0 KM</span>
@@ -96,31 +103,32 @@
       </header>
 
       <div class="stage">
-        <section id="player" class="player">
-          <div class="player-main">
-            <div class="cover-frame">
-              <i class="fa-solid fa-music cover-fallback" aria-hidden="true"></i>
-              <img
-                id="coverArt"
-                class="cover"
-                alt=""
-                width="160"
-                height="160"
-                decoding="async"
-              />
-            </div>
-
+        <section class="player">
+          <div class="player-body">
             <div class="track-block">
               <div class="now-row">
                 <span class="live-dot" aria-hidden="true"></span>
-                <span class="now-label">Now playing</span>
+                <span class="now-label">Now Playing</span>
                 <span class="equalizer" aria-hidden="true"
-                  ><i></i                ><i></i><i></i></span>
+                  ><i></i><i></i><i></i
+                ></span>
               </div>
 
-              <h1 id="trackTitle" class="track-title">Select a track</h1>
+              <div id="trackTitle" class="track-title">Select a track</div>
 
-              <p id="trackArtist" class="track-artist">Bundelkhand FM</p>
+              <div id="trackArtist" class="track-artist">Bundelkhand FM</div>
+
+              <div class="seek-row">
+                <span id="currentTime" class="time tabular-nums">0:00</span>
+
+                <div id="progressArea" class="progress-area">
+                  <div id="progressTrack" class="progress-track">
+                    <div id="progressFill" class="progress-fill"></div>
+                  </div>
+                </div>
+
+                <span id="duration" class="time tabular-nums">0:00</span>
+              </div>
             </div>
 
             <div class="controls">
@@ -129,8 +137,8 @@
                   <i class="fa-solid fa-backward-step"></i>
                 </button>
 
-                <button id="playBtn" class="play-btn" aria-label="Play">
-                  <i class="fa-solid fa-play"></i>
+                <button id="playBtn" class="play-btn" aria-label="Play or pause">
+                  <i id="playIcon" class="fa-solid fa-circle-play text-[2.4rem] text-signal"></i>
                 </button>
 
                 <button id="nextBtn" class="ctrl" aria-label="Next track">
@@ -140,37 +148,17 @@
 
               <button id="chooseBtn" class="tracks-btn">
                 <i class="fa-solid fa-list-ul"></i>
-                <span class="tracks-label">Tracks</span>
-                <span id="tracksCount" class="tracks-count">0</span>
+                <span>Tracks</span>
               </button>
-            </div>
-
-            <div class="seek-row">
-              <span id="currentTime" class="time tabular-nums">0:00</span>
-
-              <div id="progressArea" class="progress-area">
-                <div id="progressTrack" class="progress-track">
-                  <div id="progressFill" class="progress-fill"></div>
-                </div>
-              </div>
-
-              <span id="duration" class="time tabular-nums">0:00</span>
             </div>
           </div>
 
           <div class="route-strip">
             <div class="route">
-              <span class="route-stop">Jalaun</span>
-              <span class="route-line" aria-hidden="true">
-                <i class="route-dot"></i>
-                <i class="route-dash"></i>
-                <i class="route-dot is-end"></i>
-              </span>
-              <span class="route-stop">Sagar</span>
+              Jalaun <i class="fa-solid fa-arrow-right-long"></i> Sagar
             </div>
-
             <div class="route-meta">Via Mahoba</div>
-            <div class="route-meta route-tag">Music makes journeys better</div>
+            <div class="route-meta">Music makes journeys better</div>
           </div>
         </section>
       </div>
@@ -178,21 +166,12 @@
       <div id="rain" class="rain-layer hidden" aria-hidden="true"></div>
 
       <div id="trackModal" class="modal-backdrop">
-        <div
-          class="modal-card"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Choose a track"
-        >
+        <div class="modal-card" role="dialog" aria-modal="true" aria-label="Choose a track">
           <div class="sheet-handle" aria-hidden="true"></div>
 
           <div class="modal-head">
             <div>
-              <div class="modal-eyebrow">
-                <span>Catalogue</span>
-                <span class="modal-dot" aria-hidden="true"></span>
-                <span id="modalCount" class="modal-count">0 songs</span>
-              </div>
+              <div class="modal-eyebrow">Catalogue</div>
               <h2 class="modal-title">Choose a track</h2>
             </div>
 
@@ -208,22 +187,15 @@
               type="text"
               placeholder="Search songs or artists"
               autocomplete="off"
-              spellcheck="false"
             />
           </div>
 
           <div id="trackList" class="track-list"></div>
-
-          <div class="modal-foot" aria-hidden="true">
-            <span><b>Space</b> play</span>
-            <span><b>&larr; &rarr;</b> skip</span>
-            <span><b>Esc</b> close</span>
-          </div>
         </div>
       </div>
     </main>
 
-    <script src="tracks.js?v=2"></script>
-    <script src="script.js?v=7"></script>
+    <script src="tracks.js?v=3"></script>
+    <script src="script.js?v=8"></script>
   </body>
 </html>
