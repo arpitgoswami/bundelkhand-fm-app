@@ -16,9 +16,6 @@ const DOM = {
   modeBtn: $("modeBtn"),
   title: $("trackTitle"),
   artist: $("trackArtist"),
-  cover: $("coverArt"),
-  player: $("player"),
-  counter: $("trackCounter"),
   current: $("currentTime"),
   duration: $("duration"),
   progress: $("progressArea"),
@@ -29,15 +26,6 @@ const DOM = {
   list: $("trackList"),
   rain: $("rain"),
 };
-if (DOM.cover) {
-  DOM.cover.addEventListener("error", () => {
-    if (DOM.cover.src.includes("mqdefault")) {
-      DOM.cover.src = DOM.cover.src.replace("mqdefault", "hqdefault");
-      return;
-    }
-    DOM.cover.classList.add("is-missing");
-  });
-}
 /* ---------- YouTube player state ---------- */
 const YT = {
   frame: null,
@@ -103,13 +91,9 @@ function updatePlayIcon() {
   DOM.playBtns.forEach((btn) => {
     if (!btn) return;
     btn.innerHTML = YT.playing
-      ? '<i class="fa-solid fa-pause"></i>'
-      : '<i class="fa-solid fa-play"></i>';
-    btn.setAttribute("aria-label", YT.playing ? "Pause" : "Play");
+      ? '<i class="fa-solid fa-circle-pause text-[2.4rem] text-signal"></i>'
+      : '<i class="fa-solid fa-circle-play text-[2.4rem] text-signal"></i>';
   });
-  if (DOM.player) {
-    DOM.player.classList.toggle("is-playing", YT.playing);
-  }
 }
 /* ---------- progress ---------- */
 function startProgress() {
@@ -142,11 +126,6 @@ function loadTrack(index, autoplay = false) {
   const track = TRACKS[currentIndex];
   DOM.title.textContent = track.title;
   DOM.artist.textContent = track.artist;
-  document.title = `${track.title} · Bundelkhand FM`;
-  if (DOM.cover) {
-    DOM.cover.classList.remove("is-missing");
-    DOM.cover.src = `https://i.ytimg.com/vi/${track.yt}/mqdefault.jpg`;
-  }
   DOM.current.textContent = "0:00";
   DOM.duration.textContent = "0:00";
   DOM.fill.style.width = "0%";
@@ -214,7 +193,11 @@ function renderTracks(query = "") {
     `${track.title} ${track.artist}`.toLowerCase().includes(value),
   );
   if (!tracks.length) {
-    DOM.list.innerHTML = '<div class="list-empty">No track found</div>';
+    DOM.list.innerHTML = `
+      <div class="py-8 text-center font-mono text-[8px] tracking-[.1em] text-white/30">
+        NO TRACK FOUND
+      </div>
+    `;
     return;
   }
   DOM.list.innerHTML = tracks
@@ -223,31 +206,22 @@ function renderTracks(query = "") {
       return `
         <button
           data-index="${track.index}"
-          class="track-item${active ? " is-active" : ""}"
-          aria-current="${active ? "true" : "false"}"
+          class="track-item flex w-full items-center justify-between gap-4 rounded border px-3 py-3 text-left ${
+            active ? "border-signal/30 bg-signal/10" : "border-transparent"
+          }"
         >
-          <span class="t-num">${String(track.index + 1).padStart(2, "0")}</span>
-          <span class="t-cover">
-            <img
-              src="https://i.ytimg.com/vi/${track.yt}/mqdefault.jpg"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              onerror="this.onerror = null; this.src = this.src.replace('mqdefault', 'hqdefault')"
-              onload="if (this.naturalWidth < 200) this.style.visibility = 'hidden'"
-            />
-          </span>
-          <span class="t-meta">
-            <span class="t-title">${track.title}</span>
-            <span class="t-artist">${track.artist}</span>
-          </span>
-          <span class="t-mark" aria-hidden="true">
-            ${
-              active
-                ? '<span class="equalizer"><i></i><i></i><i></i></span>'
-                : '<i class="fa-solid fa-play"></i>'
-            }
-          </span>
+          <div class="min-w-0">
+            <div class="truncate font-display text-[17px] leading-none ${
+              active ? "text-signal" : "text-white"
+            }">
+              ${track.title}
+            </div>
+            <div class="mt-1 truncate font-mono text-[8px] tracking-widest ${
+              active ? "text-signal/70" : "text-white/40"
+            }">
+              ${track.artist}
+            </div>
+          </div>
         </button>
       `;
     })
@@ -264,18 +238,13 @@ function closeModal() {
   DOM.modal.classList.add("opacity-0", "invisible");
   DOM.search.value = "";
 }
-function paintModeChip() {
-  if (!DOM.modeBtn) return;
-  DOM.modeBtn.setAttribute("aria-pressed", String(mode === "night"));
-  DOM.modeBtn.innerHTML =
-    mode === "night"
-      ? '<i class="fa-solid fa-moon"></i><span>Night</span>'
-      : '<i class="fa-solid fa-sun"></i><span>Day</span>';
-}
 function setMode(next) {
   mode = next;
   setBackground(true);
-  paintModeChip();
+  DOM.modeBtn.innerHTML =
+    mode === "night"
+      ? '<i class="fa-solid fa-sun mr-1"></i> Day'
+      : '<i class="fa-solid fa-moon mr-1"></i> Night';
 }
 function createRain() {
   DOM.rain.innerHTML = "";
@@ -299,10 +268,19 @@ function toggleRain() {
   if (rainEnabled) {
     createRain();
     DOM.rain.classList.remove("hidden");
+    DOM.rainBtn.classList.add(
+      "border-signal/50",
+      "bg-signal/15",
+      "text-signal",
+    );
   } else {
     DOM.rain.classList.add("hidden");
+    DOM.rainBtn.classList.remove(
+      "border-signal/50",
+      "bg-signal/15",
+      "text-signal",
+    );
   }
-  DOM.rainBtn.setAttribute("aria-pressed", String(rainEnabled));
 }
 /* ---------- seek ---------- */
 function percentFromEvent(e) {
@@ -635,15 +613,6 @@ function boot() {
   DOM.video.load();
   DOM.video.play().catch(() => {});
   currentBackground = getBackground();
-  paintModeChip();
-  const total = TRACKS.length;
-  if (DOM.counter) {
-    DOM.counter.textContent = `${total} tracks`;
-  }
-  const trackCount = $("tracksCount");
-  if (trackCount) trackCount.textContent = String(total);
-  const modalCount = $("modalCount");
-  if (modalCount) modalCount.textContent = `${total} songs`;
   loadTrack(0);
   renderTracks();
   updatePlayIcon();
